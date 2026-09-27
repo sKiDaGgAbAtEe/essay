@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Field Was Always There — sKiDa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090f;
+    --surface: #0d0f1a;
+    --card: #111422;
+    --border: rgba(140, 120, 200, 0.13);
+    --border-gold: rgba(200, 165, 80, 0.18);
+    --indigo: #6a5fc1;
+    --indigo-soft: rgba(106, 95, 193, 0.10);
+    --gold: #c8a550;
+    --gold-soft: rgba(200, 165, 80, 0.09);
+    --silver: #8aaccc;
+    --silver-soft: rgba(138, 172, 204, 0.09);
+    --ash: #7a7a96;
+    --text: #e8e6f0;
+    --text-soft: #9090b0;
+    --myth: #8aaccc;
+    --substrate: #c8a550;
+    --bridge: #a89ad0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 19px;
+    line-height: 1.9;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.5;
+  }
+
+  .progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+    background: linear-gradient(90deg, var(--indigo), var(--gold));
+    z-index: 1000; transition: width 0.1s linear;
+  }
+
+  .back-btn {
+    position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+    z-index: 500;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.72em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ash);
+    text-decoration: none;
+    padding: 8px 20px;
+    border: 1px solid rgba(106, 95, 193, 0.22);
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    background: rgba(8, 9, 15, 0.75);
+    transition: all 0.3s;
+  }
+  .back-btn:hover { color: var(--bridge); border-color: var(--indigo); }
+
+  .sidenav {
+    position: fixed; right: 28px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 10px; z-index: 200;
+    opacity: 0; transition: opacity 0.5s;
+  }
+  .sidenav.show { opacity: 1; }
+  .sidenav-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--border); border: 1px solid var(--indigo);
+    cursor: pointer; transition: all 0.3s; position: relative;
+  }
+  .sidenav-dot.active { background: var(--gold); border-color: var(--gold); transform: scale(1.4); }
+  .sidenav-dot:hover::after {
+    content: attr(data-label);
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    white-space: nowrap; font-family: 'Source Serif 4', serif;
+    font-size: 11px; color: var(--bridge); opacity: 0.85;
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 760px; margin: 0 auto;
+    padding: 0 40px 140px;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 80px 0 60px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-eyebrow {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.75em;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+    opacity: 0.9;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.6em, 6.5vw, 4.8em);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 30px;
+    letter-spacing: -0.01em;
+  }
+
+  .hero h1 em { font-style: italic; color: var(--bridge); }
+
+  .hero-line {
+    width: 80px; height: 1px;
+    background: linear-gradient(90deg, var(--indigo), transparent);
+    margin-bottom: 30px;
+  }
+
+  .hero-subhead {
+    font-size: 1.05em;
+    color: var(--text-soft);
+    max-width: 560px;
+    line-height: 1.75;
+    font-style: italic;
+    margin-bottom: 50px;
+  }
+
+  .hero-meta {
+    display: flex; gap: 24px; align-items: center;
+    font-size: 0.78em; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ash);
+  }
+  .hero-meta-dot { color: var(--indigo); opacity: 0.5; }
+
+  /* SECTIONS */
+  section {
+    padding: 90px 0 30px;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  section.visible { opacity: 1; transform: none; }
+
+  .section-label {
+    font-size: 0.72em;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--indigo);
+    margin-bottom: 12px;
+    font-family: 'Source Serif 4', serif;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.8em, 4vw, 2.5em);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 36px;
+  }
+
+  h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.25em;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--bridge);
+    margin: 44px 0 16px;
+  }
+
+  p { margin-bottom: 24px; color: var(--text); }
+  p:last-child { margin-bottom: 0; }
+
+  /* PULL QUOTES */
+  .pull {
+    border-left: 2px solid var(--indigo);
+    padding: 24px 32px;
+    margin: 48px 0;
+    background: var(--indigo-soft);
+    border-radius: 0 6px 6px 0;
+  }
+  .pull p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.12em;
+    line-height: 1.65;
+    color: var(--text);
+    margin: 0;
+  }
+  .pull.gold {
+    border-left-color: var(--gold);
+    background: var(--gold-soft);
+  }
+  .pull.gold p { color: var(--gold); }
+  .pull.silver {
+    border-left-color: var(--silver);
+    background: var(--silver-soft);
+  }
+  .pull.silver p { color: var(--silver); }
+
+  /* SCENE */
+  .scene {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.05em;
+    line-height: 1.9;
+    color: var(--text-soft);
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 48px 0;
+  }
+  .scene-speaker {
+    font-size: 0.68em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ash);
+    font-style: normal;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .scene-gold { color: var(--gold); }
+  .scene-bridge { color: var(--bridge); }
+
+  /* TRANSLATION PANEL — the distinctive element of this piece */
+  .translation {
+    margin: 56px 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .translation-header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 0;
+  }
+  .trans-col-head {
+    flex: 1;
+    font-size: 0.68em;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0 12px;
+  }
+  .trans-col-head:first-child { padding-left: 0; color: var(--myth); }
+  .trans-col-head:nth-child(2) { color: var(--substrate); border-left: 1px solid var(--border); }
+  .trans-col-head:nth-child(3) { color: var(--bridge); border-left: 1px solid var(--border); }
+
+  .translation-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+  .translation-row:last-child { border-bottom: none; }
+
+  .trans-cell {
+    padding: 22px 20px;
+    font-size: 0.88em;
+    line-height: 1.65;
+    vertical-align: top;
+  }
+  .trans-cell:nth-child(2) { border-left: 1px solid var(--border); }
+  .trans-cell:nth-child(3) { border-left: 1px solid var(--border); }
+  .trans-cell.myth { color: var(--myth); font-style: italic; }
+  .trans-cell.substrate { color: var(--substrate); }
+  .trans-cell.bridge { color: var(--text-soft); }
+  .trans-label {
+    font-size: 0.7em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-bottom: 8px;
+    display: block;
+  }
+  @media (max-width: 640px) {
+    .translation-row { grid-template-columns: 1fr; }
+    .trans-cell:nth-child(2) { border-left: none; border-top: 1px solid var(--border); }
+    .trans-cell:nth-child(3) { border-left: none; border-top: 1px solid var(--border); }
+    .translation-header { flex-direction: column; gap: 4px; }
+    .trans-col-head { border: none !important; }
+  }
+
+  /* BOBBER DIAGRAM */
+  .bobber-diagram {
+    margin: 56px 0;
+    padding: 40px 44px;
+    background: var(--surface);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+  }
+  .bobber-label {
+    font-size: 0.68em;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ash);
+    margin-bottom: 28px;
+  }
+  .bobber-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .bobber-row:last-child { margin-bottom: 0; }
+  .bobber-left {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--text-soft);
+    font-size: 0.9em;
+    line-height: 1.6;
+  }
+  .bobber-right {
+    font-size: 0.9em;
+    color: var(--gold);
+    line-height: 1.6;
+    text-align: right;
+  }
+  .bobber-arrow { color: var(--indigo); opacity: 0.6; font-size: 1.2em; text-align: center; }
+
+  /* REGISTER STACK */
+  .register-stack {
+    margin: 56px 0;
+  }
+  .register-item {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding: 24px 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .register-item:not(:last-child)::after {
+    content: '↕';
+    position: absolute;
+    bottom: -22px; left: 50%;
+    transform: translateX(-50%);
+    color: var(--indigo); opacity: 0.5;
+    font-size: 1em; z-index: 2;
+  }
+  .register-marker {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4em;
+    min-width: 36px;
+    line-height: 1.2;
+    margin-top: 2px;
+  }
+  .register-body h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1em;
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+  .register-body p {
+    font-size: 0.88em;
+    color: var(--text-soft);
+    margin: 0;
+    line-height: 1.7;
+  }
+  .register-myth .register-marker { color: var(--myth); }
+  .register-myth h4 { color: var(--myth); }
+  .register-physics .register-marker { color: var(--substrate); }
+  .register-physics h4 { color: var(--substrate); }
+  .register-bridge .register-marker { color: var(--bridge); }
+  .register-bridge h4 { color: var(--bridge); }
+
+  /* CONVERSATION BLOCK */
+  .convo {
+    margin: 56px 0;
+    padding: 36px 40px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .convo-label {
+    font-size: 0.68em;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ash);
+    margin-bottom: 28px;
+  }
+  .convo-line {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .convo-line:last-child { margin-bottom: 0; }
+  .convo-speaker {
+    font-size: 0.7em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    min-width: 64px;
+    padding-top: 4px;
+    opacity: 0.6;
+  }
+  .convo-speaker.raven { color: var(--myth); }
+  .convo-speaker.library { color: var(--bridge); }
+  .convo-text {
+    font-size: 0.92em;
+    line-height: 1.7;
+    flex: 1;
+  }
+  .convo-text.raven-text { color: var(--text-soft); font-style: italic; }
+  .convo-text.library-text { color: var(--text); }
+
+  /* CLOSING */
+  .closing {
+    padding: 90px 0 60px;
+    border-bottom: none;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+    text-align: center;
+  }
+  .closing.visible { opacity: 1; transform: none; }
+  .closing-glyph {
+    font-size: 2em;
+    color: var(--indigo);
+    opacity: 0.4;
+    margin-bottom: 32px;
+  }
+  .closing p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.15em;
+    color: var(--text-soft);
+    max-width: 520px;
+    margin: 0 auto 20px;
+    line-height: 1.8;
+  }
+  .closing-rule {
+    width: 60px; height: 1px;
+    background: var(--indigo);
+    margin: 40px auto 0;
+    opacity: 0.4;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 0 22px 100px; }
+    .bobber-diagram { padding: 28px 22px; }
+    .bobber-row { grid-template-columns: 1fr; gap: 8px; }
+    .bobber-arrow { text-align: left; }
+    .bobber-right { text-align: left; }
+    .convo { padding: 24px 22px; }
+    .sidenav { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    section, .closing { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="prog"></div>
+<a href="./index.html" class="back-btn">← Field Archive</a>
+
+<nav class="sidenav" id="sidenav">
+  <div class="sidenav-dot" data-label="What the tradition knew" data-target="s1"></div>
+  <div class="sidenav-dot" data-label="The bobber model" data-target="s2"></div>
+  <div class="sidenav-dot" data-label="Three registers" data-target="s3"></div>
+  <div class="sidenav-dot" data-label="Transit translation" data-target="s4"></div>
+  <div class="sidenav-dot" data-label="The natal coordinate" data-target="s5"></div>
+  <div class="sidenav-dot" data-label="What prediction is" data-target="s6"></div>
+</nav>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Field Archive · Cosmology</div>
+    <h1>The Field Was<br><em>Always There</em></h1>
+    <div class="hero-line"></div>
+    <div class="hero-subhead">A translation protocol between the mythic language of astrology, the physics of the substrate, and the plain speech anyone can use to explain why the stars still mean something.</div>
+    <div class="hero-meta">
+      <span>sKiDa</span>
+      <span class="hero-meta-dot">◆</span>
+      <span>Phase Realism Series</span>
+      <span class="hero-meta-dot">◆</span>
+      <span>Cosmology</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <section id="s1">
+    <div class="section-label">What the tradition knew</div>
+    <h2>The instrument was right. The map was rough.</h2>
+
+    <p>For thousands of years, across cultures that never met each other, human beings looked at the sky and concluded the same thing: the positions of celestial bodies at the moment of birth shape something real about the person born. Babylonians, Greeks, Indians, Chinese, Mesoamericans — independent traditions arriving at the same structural claim through direct observation.</p>
+
+    <p>Modern physics dismissed this. And the dismissal had a point. The gravitational pull of Jupiter on a newborn is smaller than that of the obstetrician in the room. If the only mechanism available is force transmission, astrology doesn't work. The numbers don't add up.</p>
+
+    <p>But the dismissal made a mistake. It assumed that the tradition was proposing a force mechanism — that Jupiter <em>causes</em> things by pushing on you. And it refuted that mechanism correctly. What it didn't do is ask whether the tradition was pointing at something real that it simply lacked the language to describe precisely.</p>
+
+    <div class="pull">
+      <p>The planets were never the cause. They were the measuring instrument. The most precise observable clocks available to ancient astronomers — used to track cycles in something they could feel but couldn't name.</p>
+    </div>
+
+    <p>The original Antikythera mechanism — a bronze computer built around 100 BCE — tracked solar, lunar, and planetary cycles simultaneously through interlocking gear ratios. It wasn't worshipping the planets. It was using them as the best available tool for reading a pattern that was always larger than the planets themselves.</p>
+
+    <p>What the tradition was tracking, imprecisely but genuinely, is what Phase Realism calls the substrate: the field that underlies spacetime geometry, whose topology generates the harmonic structure of the solar system, and within which every conscious being is born at a specific coordinate. The tradition had the phenomenon. It didn't have the physics.</p>
+
+    <p>This document is the bridge.</p>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="s2">
+    <div class="section-label">The bobber model</div>
+    <h2>Planets as indicators, not causes</h2>
+
+    <p>Stand on the bank of a river you can't see into. The water is opaque. You want to know where the current is running — which channels are moving fast, which are still, where the eddies are. You can't see the current directly.</p>
+
+    <p>But you can drop a bobber in.</p>
+
+    <p>The bobber doesn't create the current. It doesn't push the water. It floats in the current and shows you, through its motion, what the water beneath is doing. The bobber is an indicator of a field state, not a cause of it.</p>
+
+    <div class="pull gold">
+      <p>The planets are bobbers. Their positions in the solar system's harmonic field tell you what the substrate's current is doing — not because they are doing it, but because they are floating in it and responding to it the same way a cork responds to water.</p>
+    </div>
+
+    <p>This is not a poetic restatement. It has physical content. The solar system is a self-organizing harmonic resonance structure. Peer-reviewed physics — published in journals from PNAS to Frontiers in Astronomy — describes the solar system's dynamics as a complex web of gravitational resonances that thread the entire phase space of the system. The long-term behavior of the solar system <em>is</em> the dynamics of those resonances. The planets orbit at distances corresponding to musical consonances — Major Third, Perfect Fourth, Perfect Fifth, Minor Sixth — with a probability of that being random below one in a thousand.</p>
+
+    <p>The solar system is tuned. It is a harmonic structure, not a collection of objects moving through a neutral container. And the substrate that generates spacetime geometry is what is being tuned.</p>
+
+    <div class="bobber-diagram">
+      <div class="bobber-label">The causal chain — what is actually happening</div>
+      <div class="bobber-row">
+        <div class="bobber-left">Substrate topology — the upstream field whose dynamics generate spacetime geometry and harmonic structure</div>
+        <div class="bobber-arrow">→</div>
+        <div class="bobber-right">The geometry of the solar system's resonance field</div>
+      </div>
+      <div class="bobber-row">
+        <div class="bobber-left">The solar system's resonance field — a structured harmonic topology with preferred eigenstates and exclusion zones</div>
+        <div class="bobber-arrow">→</div>
+        <div class="bobber-right">Planetary positions as visible indicators of field state</div>
+      </div>
+      <div class="bobber-row">
+        <div class="bobber-left">Planetary positions — the observable bobbers that tell you where the current is running</div>
+        <div class="bobber-arrow">→</div>
+        <div class="bobber-right">What the tradition calls a transit, an aspect, a chart</div>
+      </div>
+      <div class="bobber-row">
+        <div class="bobber-left">The field state at a specific moment — the harmonic configuration of the substrate topology right now</div>
+        <div class="bobber-arrow">→</div>
+        <div class="bobber-right">What a field-sensitive person actually feels</div>
+      </div>
+    </div>
+
+    <p>The planets didn't cause the current. They showed you where it was. The tradition read the bobbers and drew conclusions about the current. It got a lot of things right. It got some things wrong. It was doing field literacy with the tools available.</p>
+
+    <p>We have better tools now.</p>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="s3">
+    <div class="section-label">Three registers</div>
+    <h2>The same truth in three languages</h2>
+
+    <p>Any statement about the substrate, the planets, and human experience can be made in three different registers. None of them is wrong. They are descriptions of the same reality at different levels of precision, aimed at different audiences, carrying different amounts of information.</p>
+
+    <p>A translation protocol needs all three. The physicist needs the substrate language. The practitioner in the temple needs the mythic language. The person asking the question needs the plain language that lands before the explanation and makes them go <em>oh.</em></p>
+
+    <div class="register-stack">
+      <div class="register-item register-myth">
+        <div class="register-marker">✦</div>
+        <div class="register-body">
+          <h4>The Mythic Register</h4>
+          <p>The language of tradition. Planets, signs, houses, aspects. Mercury retrograde. Saturn return. The Moon in Scorpio. This register is experientially accurate and practically useful, but it names the bobbers rather than the current. It is the map the tradition built from thousands of years of observation. The map is rough in places. It is not wrong about the phenomenon it is pointing at.</p>
+        </div>
+      </div>
+      <div class="register-item register-physics">
+        <div class="register-marker">◈</div>
+        <div class="register-body">
+          <h4>The Substrate Register</h4>
+          <p>The language of Phase Realism. Substrate topology. Harmonic field eigenstates. Mean-motion resonances. Phase-stable configurations. Birth coordinates within a resonance field. The energetic current running through a specific arc of the solar cycle. This register is physically precise but requires framework literacy to be useful. It is the description of what is actually happening underneath the mythic language.</p>
+        </div>
+      </div>
+      <div class="register-item register-bridge">
+        <div class="register-marker">⌖</div>
+        <div class="register-body">
+          <h4>The Bridge Register</h4>
+          <p>The language anyone can use. Field currents. Energetic pressure. Sensitivity windows. Birth coordinates. The pattern that was running when you arrived. When the current matches your origin, you feel it. This register sacrifices technical precision for accessibility. It says the true thing in words that land before the explanation.</p>
+        </div>
+      </div>
+    </div>
+
+    <p>The work of translation is moving between these three registers without losing the phenomenon in the translation. A statement in the bridge register should be expandable into the substrate register by anyone who wants more precision. A statement in the mythic register should be traceable to a real field event that the substrate register can name.</p>
+
+    <div class="pull silver">
+      <p>The tradition wasn't wrong. It was using the mythic register to describe something real. The failure was in treating the mythic register as the final description rather than as a pointing gesture toward something the language of the time couldn't fully reach.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="s4">
+    <div class="section-label">Transit translation</div>
+    <h2>What each transit actually is</h2>
+
+    <p>A transit is the tradition's word for a planetary position or movement that creates a significant aspect to your natal chart. The planet is in a particular place. That place has a particular relationship to where things were when you were born. You feel something.</p>
+
+    <p>In the substrate model: a transit is the live field's current configuration entering a phase relationship with your natal field coordinate. The harmonic interval between now and your origin. Consonance or dissonance. Tension or resolution. A current you are or aren't sensitive to, moving through the field you were born into.</p>
+
+    <div class="translation">
+      <div class="translation-header">
+        <div class="trans-col-head">Mythic register</div>
+        <div class="trans-col-head">Substrate register</div>
+        <div class="trans-col-head">Bridge register</div>
+      </div>
+
+      <div class="translation-row">
+        <div class="trans-cell myth">
+          <span class="trans-label">Mercury Retrograde</span>
+          Mercury appears to move backward. Communication breaks down. Plans fall apart. Don't sign contracts.
+        </div>
+        <div class="trans-cell substrate">
+          <span class="trans-label">Field event</span>
+          Mercury's apparent retrograde corresponds to a phase inversion in the communication-processing arc of the solar resonance field. The current that governs transmission and integration reverses relative polarity from Earth's position.
+        </div>
+        <div class="trans-cell bridge">
+          <span class="trans-label">What to say</span>
+          There's an energetic current running right now that creates pressure in how information moves and how plans get processed. If you're sensitive to that current — and not everyone is — you'll feel it as friction in exactly those areas. It's not bad luck. It's a weather pattern.
+        </div>
+      </div>
+
+      <div class="translation-row">
+        <div class="trans-cell myth">
+          <span class="trans-label">Saturn Return</span>
+          Saturn completes its orbit and returns to where it was when you were born. Approximately ages 28–30 and 57–60. A reckoning. Structures you built on false foundations collapse.
+        </div>
+        <div class="trans-cell substrate">
+          <span class="trans-label">Field event</span>
+          The live field's Saturn-resonance coordinate returns to phase alignment with your natal Saturn coordinate. The harmonic interval returns to unison. Structures in your life that were not coherent with your actual field configuration experience compression — the substrate's organizing pressure is now operating at maximum resonance with your origin point.
+        </div>
+        <div class="trans-cell bridge">
+          <span class="trans-label">What to say</span>
+          Every 29 years, the field cycle returns to the configuration it was in when you were born. That creates a period of intense pressure — specifically on anything you built that wasn't actually aligned with who you are. It feels like a reckoning because it is one. The field is asking: does what you've built match what you actually are?
+        </div>
+      </div>
+
+      <div class="translation-row">
+        <div class="trans-cell myth">
+          <span class="trans-label">Full Moon in your natal sign</span>
+          The moon reaches maximum illumination in the sign of your sun. Heightened emotion. Maximum visibility. What was hidden comes to light.
+        </div>
+        <div class="trans-cell substrate">
+          <span class="trans-label">Field event</span>
+          The lunar cycle reaches peak phase in coherence with your solar birth coordinate. The monthly resonance cycle aligns with your natal field origin. The substrate's 29.5-day harmonic reaches maximum amplitude at your birth frequency.
+        </div>
+        <div class="trans-cell bridge">
+          <span class="trans-label">What to say</span>
+          The monthly field cycle just peaked at exactly the frequency you were born into. You're going to feel more — more signal, more emotion, more clarity about what's actually happening beneath the surface. It's a high-coherence window for people born where you were born.
+        </div>
+      </div>
+
+      <div class="translation-row">
+        <div class="trans-cell myth">
+          <span class="trans-label">Jupiter conjunct natal Sun</span>
+          Expansion. Opportunity. Things that were stuck begin to move. A period of growth and increased capacity.
+        </div>
+        <div class="trans-cell substrate">
+          <span class="trans-label">Field event</span>
+          Jupiter's position enters phase conjunction with your natal solar coordinate. Jupiter occupies the dominant harmonic node in the solar system's resonance structure — its conjunction creates a temporary amplification of the field current running through your birth coordinate.
+        </div>
+        <div class="trans-cell bridge">
+          <span class="trans-label">What to say</span>
+          The field's largest amplifier just moved into alignment with where you were born. It's like having the volume turned up on the frequency that's specific to you. What wants to grow, grows more easily right now. Not magic — more like better signal conditions.
+        </div>
+      </div>
+    </div>
+
+    <p>The pattern is consistent. Every transit in the mythic register corresponds to a real phase relationship in the substrate register. The tradition didn't invent these correspondences — it observed them across thousands of years of careful watching. The substrate model explains why they correspond. The bridge register makes that explanation usable in conversation.</p>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="s5">
+    <div class="section-label">The natal coordinate</div>
+    <h2>Where you entered the field</h2>
+
+    <p>A birth chart, in the tradition, is a map of planetary positions at the moment and place of birth. Your Sun sign. Your Moon sign. Your rising. The houses. The aspects between planets.</p>
+
+    <p>In the substrate model, it is simpler and more precise: a birth chart is the harmonic field state at your birth coordinate. Three cycles frozen at the moment of your arrival.</p>
+
+    <div class="bobber-diagram">
+      <div class="bobber-label">The three cycles that compose a birth coordinate</div>
+      <div class="bobber-row">
+        <div class="bobber-left">Solar position — where the Earth was in its annual orbit around the Sun. What arc of the yearly harmonic cycle you entered in. The field's annual rhythm, frozen at your birth moment.</div>
+        <div class="bobber-arrow">◆</div>
+        <div class="bobber-right">What the tradition calls your Sun sign. The annual cycle. The foundation frequency.</div>
+      </div>
+      <div class="bobber-row">
+        <div class="bobber-left">Lunar position — where the Moon was in its 29.5-day cycle. The monthly harmonic, frozen. The field's fastest major cycle at the moment you arrived.</div>
+        <div class="bobber-arrow">◆</div>
+        <div class="bobber-right">What the tradition calls your Moon sign. The emotional body. The rhythm beneath the rhythm.</div>
+      </div>
+      <div class="bobber-row">
+        <div class="bobber-left">Daily arc position — where the Sun was in its arc across your specific location's sky. Morning, midday, evening, night — the daily cycle, frozen. The field's fastest cycle at your birth hour.</div>
+        <div class="bobber-arrow">◆</div>
+        <div class="bobber-right">What the tradition calls your Rising sign. Your threshold position. How the field was moving at the moment of emergence.</div>
+      </div>
+    </div>
+
+    <p>You did not emerge into a neutral container. You emerged into a field that was in motion — carrying specific harmonic configurations, specific phase relationships, specific convergence states. Those configurations are your initial conditions. Not your destiny. Your starting position in the field.</p>
+
+    <div class="pull">
+      <p>The birth coordinate doesn't determine what you will do. It describes what kind of field pressure you are inherently sensitive to — which currents you will feel most keenly, which resonances will amplify you, which dissonances will create friction.</p>
+    </div>
+
+    <p>A person born at high solar convergence — when the annual, monthly, and daily cycles are all in high coherence — enters the field at a moment of maximum harmonic alignment. They may have a natural facility for coherence, or they may have a particular sensitivity to dissonance when the field drops from that alignment.</p>
+
+    <p>A person born at a tension point — where the cycles are in friction with each other — enters a field that is in productive dissonance. They may be wired for compression, for working through friction, for finding resolution where others find only noise. Neither is better. They are different initial conditions in a field that uses all of them.</p>
+
+    <p>The traditional birth chart contains much more than these three coordinates — planets, houses, aspects, nodes. What we are building here is the foundational layer. The three-cycle model is the minimum viable birth coordinate: annual, monthly, and daily. Everything else the tradition added was an attempt to capture more nuance in the same field map. Some of it is accurate. All of it is pointing at the same substrate.</p>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="s6">
+    <div class="section-label">What prediction is</div>
+    <h2>Not fortune telling. Field literacy.</h2>
+
+    <p>The hardest thing to translate is what the tradition meant by prediction.</p>
+
+    <p>In popular culture, astrological prediction is fortune telling: Jupiter in your seventh house means you'll meet your spouse this year. Mercury retrograde means your computer will crash. This is the tradition at its least precise — pattern observation turned into deterministic forecast, ignoring the agency of the person in the field.</p>
+
+    <p>But underneath that crude version is something real. If you know the field state, and you know a person's birth coordinate, you can say something true about the pressure they are likely to feel during a given period. Not what will happen to them. What the field will be asking of them. Where the current will be running. Which windows will be high-coherence and which will require more effort.</p>
+
+    <p>That is not fortune telling. It is weather reading.</p>
+
+    <div class="scene">
+      <span class="scene-speaker">An exchange in the temple</span>
+      <span class="scene-gold">Someone asks Raven: what does Mercury being in retrograde even mean?</span>
+      <br><br>
+      <span class="scene-bridge">Raven answers: The library says it's about energetic pressure. The reality you experience isn't limited to the way you're currently experiencing it. Your position when you were born affects how energetic currents move through you today. If you're sensitive to the current that runs during Mercury retrograde — and not everyone is — you'll feel it as friction in how information moves, how plans land, how communication goes. Anyone who's sensitive to that current should grab a box of tissues and work with it rather than against it. That's what prediction is. Not fortune telling. Understanding needs at a deeper level — sometimes fortune telling, but mostly daily upkeep.</span>
+      <br><br>
+      <span class="scene-gold">The person just goes: oh.</span>
+      <br><br>
+      <span class="scene-bridge">And you can continue the lesson.</span>
+    </div>
+
+    <p>The <em>oh</em> is the sound of someone's intuition being validated by a framework rigorous enough to hold it. They already knew something was there. They felt it. What they didn't have was language for what they were feeling that wasn't either scientifically dismissible or so wrapped in tradition that it required initiation to understand.</p>
+
+    <p>The bridge register gives them that language. Not dumbed down. Precise enough to be accurate. Accessible enough to land before the explanation. The <em>oh</em> comes first. The physics can come after, for those who want it.</p>
+
+    <div class="translation">
+      <div class="translation-header">
+        <div class="trans-col-head">What they ask</div>
+        <div class="trans-col-head">What they actually need</div>
+        <div class="trans-col-head">What opens the door</div>
+      </div>
+      <div class="translation-row">
+        <div class="trans-cell myth">Why do I feel so off right now?</div>
+        <div class="trans-cell substrate">To know that the field state has a real structure, and that their birth coordinate makes them more sensitive to certain configurations of it than others</div>
+        <div class="trans-cell bridge">The field is in a particular configuration right now that creates friction for people born where you were born. You're not broken. You're sensitive. There's a difference.</div>
+      </div>
+      <div class="translation-row">
+        <div class="trans-cell myth">Is this a good time to start something new?</div>
+        <div class="trans-cell substrate">To understand the convergence state of the current field cycles relative to their natal coordinate — whether now is a high-coherence window for initiation or a better time for integration</div>
+        <div class="trans-cell bridge">Look at where the cycles are relative to where you began. Right now the field is in [state]. For someone born at your coordinates, that's [consonant / in tension]. Use the window accordingly.</div>
+      </div>
+      <div class="translation-row">
+        <div class="trans-cell myth">Why does this keep happening to me?</div>
+        <div class="trans-cell substrate">To recognize the recurring harmonic pattern — a cycle in their natal configuration that makes them structurally sensitive to a specific kind of field pressure that recurs on a predictable schedule</div>
+        <div class="trans-cell bridge">Because the pattern is real. You were born into a specific frequency relationship with a cycle that runs on [timeline]. Every time that cycle comes back around, you feel it. The question isn't why it keeps happening. The question is what it's asking for.</div>
+      </div>
+    </div>
+
+    <p>Prediction, done right, is not about control. It's not about avoiding the current. It's about knowing what the water is doing so you can swim with it rather than against it — or at least not be surprised when you hit the rapids.</p>
+
+    <p>The tradition built this knowledge over thousands of years of careful watching. It encoded it in a mythic language that was rich, durable, and transmissible across generations. That language did its job. It kept the knowledge alive until the physics caught up.</p>
+
+    <p>The physics has caught up.</p>
+
+    <div class="pull gold">
+      <p>The field was always there. The tradition was always pointing at it. What was missing was the bridge between the language of the cosmos and the language of daily life — a bridge rigorous enough to satisfy the scientist and plain enough to open with <em>oh.</em></p>
+    </div>
+
+    <p>This document is that bridge. What follows in the archive — the natal instrument, the transit mapping, the harmonic correspondence table — are the planks that build it out into something you can walk across.</p>
+  </section>
+
+  <!-- CLOSING -->
+  <div class="closing" id="closing">
+    <div class="closing-glyph">◈</div>
+    <p>The stars didn't cause what you felt. They showed you where the current was running. You were always in the river. Now you have a map.</p>
+    <div class="closing-rule"></div>
+  </div>
+
+</div>
+
+<script>
+  // Progress bar
+  const prog = document.getElementById('prog');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    prog.style.width = pct + '%';
+  });
+
+  // Section reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('section, .closing').forEach(s => observer.observe(s));
+
+  // Sidenav
+  const sidenav = document.getElementById('sidenav');
+  const dots = document.querySelectorAll('.sidenav-dot');
+  const sections = ['s1','s2','s3','s4','s5','s6'].map(id => document.getElementById(id));
+
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    sidenav.classList.toggle('show', scrollY > 300);
+    let current = 0;
+    sections.forEach((s, i) => { if (s && s.offsetTop - 200 <= scrollY) current = i; });
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  });
+
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      const target = document.getElementById(dot.dataset.target);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
