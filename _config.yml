@@ -3,3 +3,8 @@ baseurl: "/essay"
 
 plugins:
   - jekyll-sitemap
+defaults:
+  - scope:
+      path: "googlead871b4eae3c79c4.html"
+    values:
+      sitemap: false
