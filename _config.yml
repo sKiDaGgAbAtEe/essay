@@ -1,0 +1,5 @@
+url: "https://skidaggabatee.github.io"
+baseurl: "/essay"
+
+plugins:
+  - jekyll-sitemap
